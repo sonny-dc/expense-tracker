@@ -9,6 +9,9 @@ using ExpenseTracker.WinForms.Infrastructure.Presentation;
 using ExpenseTracker.WinForms.Features.Items.Models;
 using ExpenseTracker.WinForms.Features.Items.Api;
 
+using ExpenseTracker.WinForms.Features.Budget.Accounts.Models;
+using ExpenseTracker.WinForms.Features.Budget.Accounts.Api;
+
 using ExpenseTracker.WinForms.Features.Settings.Services;
 
 namespace ExpenseTracker.WinForms.Features.Expenses.Views;
@@ -17,6 +20,7 @@ public partial class ExpensesView : UserControl
 {
     private readonly ExpensesApiClient _expensesApiClient;
     private readonly ItemsApiClient _itemsApiClient;
+    private readonly BudgetAccountsApiClient _budgetAccountsApiClient;
     private readonly DisplayFormatter _displayFormatter;
     private readonly DisplaySettingsService _displaySettingsService;
 
@@ -28,6 +32,7 @@ public partial class ExpensesView : UserControl
     public ExpensesView(
         ExpensesApiClient expensesApiClient,
         ItemsApiClient itemsApiClient,
+        BudgetAccountsApiClient budgetAccountsApiClient,
         DisplayFormatter displayFormatter,
         DisplaySettingsService displaySettingsService)
     {
@@ -35,6 +40,7 @@ public partial class ExpensesView : UserControl
 
         _expensesApiClient = expensesApiClient;
         _itemsApiClient = itemsApiClient;
+        _budgetAccountsApiClient = budgetAccountsApiClient;
         _displayFormatter = displayFormatter;
         _displaySettingsService = displaySettingsService;
 
@@ -74,13 +80,35 @@ public partial class ExpensesView : UserControl
 
         try
         {
-            SetLoadingState(isLoading: true);
+            SetLoadingState(
+                isLoading: true);
 
             statusLabel.Text =
-                "Loading available items...";
+                "Loading available items and accounts...";
+
+            Task<IReadOnlyList<Item>> itemsTask =
+                _itemsApiClient.GetAllAsync();
+
+            Task<IReadOnlyList<BudgetAccount>> accountsTask =
+                _budgetAccountsApiClient.GetAllAsync();
+
+            await Task.WhenAll(
+                itemsTask,
+                accountsTask);
 
             IReadOnlyList<Item> items =
-                await _itemsApiClient.GetAllAsync();
+                await itemsTask;
+
+            IReadOnlyList<BudgetAccount> openAccounts =
+                (await accountsTask)
+                    .Where(account =>
+                        account.Status ==
+                        BudgetAccountStatus.Open)
+                    .OrderBy(account =>
+                        account.Name)
+                    .ThenBy(account =>
+                        account.BudgetAccountId)
+                    .ToList();
 
             if (items.Count == 0)
             {
@@ -101,6 +129,7 @@ public partial class ExpensesView : UserControl
             using var recordExpenseForm =
                 new RecordExpenseForm(
                     items,
+                    openAccounts,
                     _displayFormatter);
 
             DialogResult dialogResult =
@@ -119,7 +148,8 @@ public partial class ExpensesView : UserControl
         }
         catch (ApiClientException exception)
         {
-            statusLabel.Text = exception.Title;
+            statusLabel.Text =
+                exception.Title;
 
             ApiErrorDialog.Show(
                 this,
@@ -128,12 +158,12 @@ public partial class ExpensesView : UserControl
         catch (HttpRequestException)
         {
             statusLabel.Text =
-                "Unable to connect to the ExpenseTracker API.";
+                "Unable to connect to the ExpenseTracker service.";
 
             MessageBox.Show(
                 this,
-                "Available items could not be loaded because the API is unavailable. " +
-                "Make sure the ExpenseTracker API is running, then try again.",
+                "Available items and budget accounts could not be loaded. " +
+                "Make sure the ExpenseTracker service is running, then try again.",
                 "Connection Error",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
@@ -141,12 +171,12 @@ public partial class ExpensesView : UserControl
         catch (JsonException)
         {
             statusLabel.Text =
-                "The API returned an unexpected response.";
+                "The service returned an unexpected response.";
 
             MessageBox.Show(
                 this,
-                "The available item list could not be read. " +
-                "The client and API contracts may not match.",
+                "The available item or budget account information could not be read. " +
+                "The application components may not be using matching data contracts.",
                 "Response Error",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
@@ -158,14 +188,16 @@ public partial class ExpensesView : UserControl
 
             MessageBox.Show(
                 this,
-                "Loading the available items took too long. Please try again.",
+                "Loading the available items and budget accounts took too long. " +
+                "Please try again.",
                 "Request Timeout",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Warning);
         }
         finally
         {
-            SetLoadingState(isLoading: false);
+            SetLoadingState(
+                isLoading: false);
         }
     }
 

@@ -31,6 +31,7 @@ partial class MainForm
         navigationPanel = new Panel();
         navigationMenuPanel = new Panel();
         expensesButton = new Button();
+        budgetsButton = new Button();
         itemsButton = new Button();
         homeButton = new Button();
         navigationHeaderPanel = new Panel();
@@ -56,6 +57,7 @@ partial class MainForm
         // navigationMenuPanel
         // 
         navigationMenuPanel.Controls.Add(settingsButton);
+        navigationMenuPanel.Controls.Add(budgetsButton);
         navigationMenuPanel.Controls.Add(expensesButton);
         navigationMenuPanel.Controls.Add(itemsButton);
         navigationMenuPanel.Controls.Add(homeButton);
@@ -83,6 +85,25 @@ partial class MainForm
         expensesButton.TextAlign = ContentAlignment.MiddleLeft;
         expensesButton.UseVisualStyleBackColor = false;
         expensesButton.Click += expensesButton_Click;
+        //
+        // budgetsButton
+        //
+        budgetsButton.Cursor = Cursors.Hand;
+        budgetsButton.Dock = DockStyle.Top;
+        budgetsButton.FlatAppearance.BorderSize = 0;
+        budgetsButton.FlatStyle = FlatStyle.Flat;
+        budgetsButton.ForeColor = Color.White;
+        budgetsButton.Location = new Point(0, 152);
+        budgetsButton.Margin = new Padding(0);
+        budgetsButton.Name = "budgetsButton";
+        budgetsButton.Padding = new Padding(24, 0, 0, 0);
+        budgetsButton.Size = new Size(240, 50);
+        budgetsButton.TabIndex = 6;
+        budgetsButton.TabStop = false;
+        budgetsButton.Text = "Budgets";
+        budgetsButton.TextAlign = ContentAlignment.MiddleLeft;
+        budgetsButton.UseVisualStyleBackColor = false;
+        budgetsButton.Click += budgetsButton_Click;
         // 
         // itemsButton
         // 
@@ -159,7 +180,7 @@ partial class MainForm
         settingsButton.FlatAppearance.BorderSize = 0;
         settingsButton.FlatStyle = FlatStyle.Flat;
         settingsButton.ForeColor = Color.White;
-        settingsButton.Location = new Point(0, 152);
+        settingsButton.Location = new Point(0, 202);
         settingsButton.Margin = new Padding(0);
         settingsButton.Name = "settingsButton";
         settingsButton.Padding = new Padding(24, 0, 0, 0);
@@ -197,6 +218,7 @@ partial class MainForm
     private Panel navigationHeaderPanel;
     private Panel navigationMenuPanel;
     private Button expensesButton;
+    private Button budgetsButton;
     private Button itemsButton;
     private Button settingsButton;
 }

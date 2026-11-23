@@ -9,6 +9,7 @@ using ExpenseTracker.WinForms.Features.Budget.Logs.Api;
 using ExpenseTracker.WinForms.Features.Expenses.Views;
 using ExpenseTracker.WinForms.Features.Home.Views;
 using ExpenseTracker.WinForms.Features.Items.Views;
+using ExpenseTracker.WinForms.Features.Budget.Views;
 
 using ExpenseTracker.WinForms.Features.Home.BudgetAccounts;
 using ExpenseTracker.WinForms.Features.Home.ExpenseSummary;
@@ -67,6 +68,7 @@ internal static class Program
         builder.Services.AddSingleton<HomeView>();
         builder.Services.AddSingleton<ItemsView>();
         builder.Services.AddSingleton<ExpensesView>();
+        builder.Services.AddSingleton<BudgetsView>();
         builder.Services.AddSingleton<SettingsView>();
 
         builder.Services.AddSingleton<MainForm>();

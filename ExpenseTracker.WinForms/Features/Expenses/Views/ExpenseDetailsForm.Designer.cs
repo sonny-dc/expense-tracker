@@ -40,6 +40,20 @@ partial class ExpenseDetailsForm
         sourceStatusCaptionLabel = new Label();
         sourceStatusValueLabel = new Label();
 
+        paidFromPanel = new Panel();
+        paidFromTitleLabel = new Label();
+        paidFromAccountNameCaptionLabel = new Label();
+        paidFromAccountNameValueLabel = new Label();
+        paidFromStatusCaptionLabel = new Label();
+        paidFromStatusValueLabel = new Label();
+        paidFromDividerPanel = new Panel();
+        expenseAmountCaptionLabel = new Label();
+        expenseAmountValueLabel = new Label();
+        previousBalanceCaptionLabel = new Label();
+        previousBalanceValueLabel = new Label();
+        availableBalanceCaptionLabel = new Label();
+        availableBalanceValueLabel = new Label();
+
         notesSectionPanel = new Panel();
         notesLabel = new Label();
         notesTextBox = new TextBox();
@@ -82,6 +96,8 @@ partial class ExpenseDetailsForm
         totalPanel.SuspendLayout();
         itemCountPanel.SuspendLayout();
         sourceStatusPanel.SuspendLayout();
+
+        paidFromPanel.SuspendLayout();
         notesSectionPanel.SuspendLayout();
         itemsSectionPanel.SuspendLayout();
 
@@ -111,24 +127,29 @@ partial class ExpenseDetailsForm
             1);
 
         pageLayoutPanel.Controls.Add(
-            notesSectionPanel,
+            paidFromPanel,
             0,
             2);
 
         pageLayoutPanel.Controls.Add(
-            itemsSectionPanel,
+            notesSectionPanel,
             0,
             3);
 
         pageLayoutPanel.Controls.Add(
-            historicalItemsDataGridView,
+            itemsSectionPanel,
             0,
             4);
 
         pageLayoutPanel.Controls.Add(
-            footerPanel,
+            historicalItemsDataGridView,
             0,
             5);
+
+        pageLayoutPanel.Controls.Add(
+            footerPanel,
+            0,
+            6);
 
         pageLayoutPanel.Dock =
             DockStyle.Fill;
@@ -142,7 +163,7 @@ partial class ExpenseDetailsForm
         pageLayoutPanel.Padding =
             new Padding(24);
 
-        pageLayoutPanel.RowCount = 6;
+        pageLayoutPanel.RowCount = 7;
 
         pageLayoutPanel.RowStyles.Add(
             new RowStyle(
@@ -153,6 +174,11 @@ partial class ExpenseDetailsForm
             new RowStyle(
                 SizeType.Absolute,
                 112F));
+
+        pageLayoutPanel.RowStyles.Add(
+            new RowStyle(
+                SizeType.Absolute,
+                0F));
 
         pageLayoutPanel.RowStyles.Add(
             new RowStyle(
@@ -175,7 +201,7 @@ partial class ExpenseDetailsForm
                 70F));
 
         pageLayoutPanel.Size =
-            new Size(1050, 720);
+            new Size(1050, 820);
 
         pageLayoutPanel.TabIndex = 0;
 
@@ -596,6 +622,561 @@ partial class ExpenseDetailsForm
             "All available";
 
         //
+        // paidFromPanel
+        //
+        paidFromPanel.BackColor =
+            Color.FromArgb(247, 250, 248);
+
+        paidFromPanel.BorderStyle =
+            BorderStyle.FixedSingle;
+
+        paidFromPanel.Controls.Add(
+            availableBalanceValueLabel);
+
+        paidFromPanel.Controls.Add(
+            availableBalanceCaptionLabel);
+
+        paidFromPanel.Controls.Add(
+            previousBalanceValueLabel);
+
+        paidFromPanel.Controls.Add(
+            previousBalanceCaptionLabel);
+
+        paidFromPanel.Controls.Add(
+            expenseAmountValueLabel);
+
+        paidFromPanel.Controls.Add(
+            expenseAmountCaptionLabel);
+
+        paidFromPanel.Controls.Add(
+            paidFromDividerPanel);
+
+        paidFromPanel.Controls.Add(
+            paidFromStatusValueLabel);
+
+        paidFromPanel.Controls.Add(
+            paidFromStatusCaptionLabel);
+
+        paidFromPanel.Controls.Add(
+            paidFromAccountNameValueLabel);
+
+        paidFromPanel.Controls.Add(
+            paidFromAccountNameCaptionLabel);
+
+        paidFromPanel.Controls.Add(
+            paidFromTitleLabel);
+
+        paidFromPanel.Dock =
+            DockStyle.Fill;
+
+        paidFromPanel.Location =
+            new Point(27, 244);
+
+        paidFromPanel.Name =
+            "paidFromPanel";
+
+        paidFromPanel.Size =
+            new Size(996, 136);
+
+        paidFromPanel.TabIndex =
+            2;
+
+        paidFromPanel.Visible =
+            false;
+
+        //
+        // paidFromTitleLabel
+        //
+        paidFromTitleLabel.AutoSize =
+            true;
+
+        paidFromTitleLabel.Font =
+            new Font(
+                "Segoe UI",
+                10F,
+                FontStyle.Bold);
+
+        paidFromTitleLabel.ForeColor =
+            Color.FromArgb(32, 40, 48);
+
+        paidFromTitleLabel.Location =
+            new Point(18, 9);
+
+        paidFromTitleLabel.Name =
+            "paidFromTitleLabel";
+
+        paidFromTitleLabel.Size =
+            new Size(85, 23);
+
+        paidFromTitleLabel.TabIndex =
+            0;
+
+        paidFromTitleLabel.Text =
+            "Paid From";
+
+        //
+        // paidFromAccountNameCaptionLabel
+        //
+        paidFromAccountNameCaptionLabel.AutoSize =
+            true;
+
+        paidFromAccountNameCaptionLabel.Font =
+            new Font(
+                "Segoe UI",
+                7.5F,
+                FontStyle.Bold);
+
+        paidFromAccountNameCaptionLabel.ForeColor =
+            Color.DimGray;
+
+        paidFromAccountNameCaptionLabel.Location =
+            new Point(18, 49);
+
+        paidFromAccountNameCaptionLabel.Name =
+            "paidFromAccountNameCaptionLabel";
+
+        paidFromAccountNameCaptionLabel.Size =
+            new Size(103, 17);
+
+        paidFromAccountNameCaptionLabel.TabIndex =
+            1;
+
+        paidFromAccountNameCaptionLabel.Text =
+            "ACCOUNT NAME";
+
+        //
+        // paidFromAccountNameValueLabel
+        //
+        paidFromAccountNameValueLabel.AutoEllipsis =
+            true;
+
+        paidFromAccountNameValueLabel.Font =
+            new Font(
+                "Segoe UI",
+                9F,
+                FontStyle.Bold);
+
+        paidFromAccountNameValueLabel.ForeColor =
+            Color.FromArgb(32, 40, 48);
+
+        paidFromAccountNameValueLabel.Location =
+            new Point(155, 45);
+
+        paidFromAccountNameValueLabel.Name =
+            "paidFromAccountNameValueLabel";
+
+        paidFromAccountNameValueLabel.Size =
+            new Size(280, 24);
+
+        paidFromAccountNameValueLabel.TabIndex =
+            2;
+
+        paidFromAccountNameValueLabel.Text =
+            "Budget Account";
+
+        //
+        // paidFromStatusCaptionLabel
+        //
+        paidFromStatusCaptionLabel.AutoSize =
+            true;
+
+        paidFromStatusCaptionLabel.Font =
+            new Font(
+                "Segoe UI",
+                7.5F,
+                FontStyle.Bold);
+
+        paidFromStatusCaptionLabel.ForeColor =
+            Color.DimGray;
+
+        paidFromStatusCaptionLabel.Location =
+            new Point(18, 94);
+
+        paidFromStatusCaptionLabel.Name =
+            "paidFromStatusCaptionLabel";
+
+        paidFromStatusCaptionLabel.Size =
+            new Size(52, 17);
+
+        paidFromStatusCaptionLabel.TabIndex =
+            3;
+
+        paidFromStatusCaptionLabel.Text =
+            "STATUS";
+
+        //
+        // paidFromStatusValueLabel
+        //
+        paidFromStatusValueLabel.AutoEllipsis =
+            true;
+
+        paidFromStatusValueLabel.Font =
+            new Font(
+                "Segoe UI",
+                9F,
+                FontStyle.Bold);
+
+        paidFromStatusValueLabel.ForeColor =
+            Color.Green;
+
+        paidFromStatusValueLabel.Location =
+            new Point(155, 90);
+
+        paidFromStatusValueLabel.Name =
+            "paidFromStatusValueLabel";
+
+        paidFromStatusValueLabel.Size =
+            new Size(280, 24);
+
+        paidFromStatusValueLabel.TabIndex =
+            4;
+
+        paidFromStatusValueLabel.Text =
+            "Open";
+
+        //
+        // paidFromDividerPanel
+        //
+        paidFromDividerPanel.Anchor =
+            AnchorStyles.Top |
+            AnchorStyles.Bottom;
+
+        paidFromDividerPanel.BackColor =
+            Color.FromArgb(215, 220, 224);
+
+        paidFromDividerPanel.Location =
+            new Point(472, 16);
+
+        paidFromDividerPanel.Name =
+            "paidFromDividerPanel";
+
+        paidFromDividerPanel.Size =
+            new Size(1, 104);
+
+        paidFromDividerPanel.TabIndex =
+            5;
+
+        //
+        // expenseAmountCaptionLabel
+        //
+        expenseAmountCaptionLabel.AutoSize =
+            true;
+
+        expenseAmountCaptionLabel.Font =
+            new Font(
+                "Segoe UI",
+                7.5F,
+                FontStyle.Bold);
+
+        expenseAmountCaptionLabel.ForeColor =
+            Color.DimGray;
+
+        expenseAmountCaptionLabel.Location =
+            new Point(510, 17);
+
+        expenseAmountCaptionLabel.Name =
+            "expenseAmountCaptionLabel";
+
+        expenseAmountCaptionLabel.Size =
+            new Size(113, 17);
+
+        expenseAmountCaptionLabel.TabIndex =
+            6;
+
+        expenseAmountCaptionLabel.Text =
+            "EXPENSE AMOUNT";
+
+        //
+        // expenseAmountValueLabel
+        //
+        expenseAmountValueLabel.Anchor =
+            AnchorStyles.Top |
+            AnchorStyles.Right;
+
+        expenseAmountValueLabel.Font =
+            new Font(
+                "Segoe UI",
+                9F,
+                FontStyle.Bold);
+
+        expenseAmountValueLabel.ForeColor =
+            Color.Firebrick;
+
+        expenseAmountValueLabel.Location =
+            new Point(750, 14);
+
+        expenseAmountValueLabel.Name =
+            "expenseAmountValueLabel";
+
+        expenseAmountValueLabel.Size =
+            new Size(224, 24);
+
+        expenseAmountValueLabel.TabIndex =
+            7;
+
+        expenseAmountValueLabel.Text =
+            "₱0.00";
+
+        expenseAmountValueLabel.TextAlign =
+            ContentAlignment.MiddleRight;
+
+        //
+        // previousBalanceCaptionLabel
+        //
+        previousBalanceCaptionLabel.AutoSize =
+            true;
+
+        previousBalanceCaptionLabel.Font =
+            new Font(
+                "Segoe UI",
+                7.5F,
+                FontStyle.Bold);
+
+        previousBalanceCaptionLabel.ForeColor =
+            Color.DimGray;
+
+        previousBalanceCaptionLabel.Location =
+            new Point(510, 54);
+
+        previousBalanceCaptionLabel.Name =
+            "previousBalanceCaptionLabel";
+
+        previousBalanceCaptionLabel.Size =
+            new Size(126, 17);
+
+        previousBalanceCaptionLabel.TabIndex =
+            8;
+
+        previousBalanceCaptionLabel.Text =
+            "PREVIOUS BALANCE";
+
+        //
+        // previousBalanceValueLabel
+        //
+        previousBalanceValueLabel.Anchor =
+            AnchorStyles.Top |
+            AnchorStyles.Right;
+
+        previousBalanceValueLabel.Font =
+            new Font(
+                "Segoe UI",
+                9F,
+                FontStyle.Bold);
+
+        previousBalanceValueLabel.ForeColor =
+            Color.Green;
+
+        previousBalanceValueLabel.Location =
+            new Point(750, 51);
+
+        previousBalanceValueLabel.Name =
+            "previousBalanceValueLabel";
+
+        previousBalanceValueLabel.Size =
+            new Size(224, 24);
+
+        previousBalanceValueLabel.TabIndex =
+            9;
+
+        previousBalanceValueLabel.Text =
+            "₱0.00";
+
+        previousBalanceValueLabel.TextAlign =
+            ContentAlignment.MiddleRight;
+
+        //
+        // availableBalanceCaptionLabel
+        //
+        availableBalanceCaptionLabel.AutoSize =
+            true;
+
+        availableBalanceCaptionLabel.Font =
+            new Font(
+                "Segoe UI",
+                7.5F,
+                FontStyle.Bold);
+
+        availableBalanceCaptionLabel.ForeColor =
+            Color.FromArgb(32, 40, 48);
+
+        availableBalanceCaptionLabel.Location =
+            new Point(510, 92);
+
+        availableBalanceCaptionLabel.Name =
+            "availableBalanceCaptionLabel";
+
+        availableBalanceCaptionLabel.Size =
+            new Size(144, 17);
+
+        availableBalanceCaptionLabel.TabIndex =
+            10;
+
+        availableBalanceCaptionLabel.Text =
+            "AVAILABLE BALANCE";
+
+        //
+        // availableBalanceValueLabel
+        //
+        availableBalanceValueLabel.Anchor =
+            AnchorStyles.Top |
+            AnchorStyles.Right;
+
+        availableBalanceValueLabel.Font =
+            new Font(
+                "Segoe UI",
+                10F,
+                FontStyle.Bold);
+
+        availableBalanceValueLabel.ForeColor =
+            Color.Green;
+
+        availableBalanceValueLabel.Location =
+            new Point(750, 88);
+
+        availableBalanceValueLabel.Name =
+            "availableBalanceValueLabel";
+
+        availableBalanceValueLabel.Size =
+            new Size(224, 26);
+
+        availableBalanceValueLabel.TabIndex =
+            11;
+
+        availableBalanceValueLabel.Text =
+            "₱0.00";
+
+        availableBalanceValueLabel.TextAlign =
+            ContentAlignment.MiddleRight;
+
+        //
+        // previousBalanceCaptionLabel
+        //
+        previousBalanceCaptionLabel.AutoSize =
+            true;
+
+        previousBalanceCaptionLabel.Font =
+            new Font(
+                "Segoe UI",
+                8F,
+                FontStyle.Bold);
+
+        previousBalanceCaptionLabel.ForeColor =
+            Color.DimGray;
+
+        previousBalanceCaptionLabel.Location =
+            new Point(510, 53);
+
+        previousBalanceCaptionLabel.Name =
+            "previousBalanceCaptionLabel";
+
+        previousBalanceCaptionLabel.Size =
+            new Size(135, 19);
+
+        previousBalanceCaptionLabel.TabIndex =
+            8;
+
+        previousBalanceCaptionLabel.Text =
+            "PREVIOUS BALANCE";
+
+        //
+        // previousBalanceValueLabel
+        //
+        previousBalanceValueLabel.Anchor =
+            AnchorStyles.Top |
+            AnchorStyles.Right;
+
+        previousBalanceValueLabel.Font =
+            new Font(
+                "Segoe UI",
+                10F,
+                FontStyle.Bold);
+
+        previousBalanceValueLabel.ForeColor =
+            Color.Green;
+
+        previousBalanceValueLabel.Location =
+            new Point(750, 50);
+
+        previousBalanceValueLabel.Name =
+            "previousBalanceValueLabel";
+
+        previousBalanceValueLabel.Size =
+            new Size(224, 26);
+
+        previousBalanceValueLabel.TabIndex =
+            9;
+
+        previousBalanceValueLabel.Text =
+            "₱0.00";
+
+        previousBalanceValueLabel.TextAlign =
+            ContentAlignment.MiddleRight;
+
+        //
+        // availableBalanceCaptionLabel
+        //
+        availableBalanceCaptionLabel.AutoSize =
+            true;
+
+        availableBalanceCaptionLabel.Font =
+            new Font(
+                "Segoe UI",
+                8.5F,
+                FontStyle.Bold);
+
+        availableBalanceCaptionLabel.ForeColor =
+            Color.FromArgb(32, 40, 48);
+
+        availableBalanceCaptionLabel.Location =
+            new Point(510, 90);
+
+        availableBalanceCaptionLabel.Name =
+            "availableBalanceCaptionLabel";
+
+        availableBalanceCaptionLabel.Size =
+            new Size(154, 20);
+
+        availableBalanceCaptionLabel.TabIndex =
+            10;
+
+        availableBalanceCaptionLabel.Text =
+            "AVAILABLE BALANCE";
+
+        //
+        // availableBalanceValueLabel
+        //
+        availableBalanceValueLabel.Anchor =
+            AnchorStyles.Top |
+            AnchorStyles.Right;
+
+        availableBalanceValueLabel.Font =
+            new Font(
+                "Segoe UI",
+                11F,
+                FontStyle.Bold);
+
+        availableBalanceValueLabel.ForeColor =
+            Color.Green;
+
+        availableBalanceValueLabel.Location =
+            new Point(750, 86);
+
+        availableBalanceValueLabel.Name =
+            "availableBalanceValueLabel";
+
+        availableBalanceValueLabel.Size =
+            new Size(224, 28);
+
+        availableBalanceValueLabel.TabIndex =
+            11;
+
+        availableBalanceValueLabel.Text =
+            "₱0.00";
+
+        availableBalanceValueLabel.TextAlign =
+            ContentAlignment.MiddleRight;
+
+        //
         // notesSectionPanel
         //
         notesSectionPanel.BackColor =
@@ -778,7 +1359,7 @@ partial class ExpenseDetailsForm
 
         historicalItemsDataGridView.ColumnHeadersBorderStyle =
             DataGridViewHeaderBorderStyle.None;
-            
+
         historicalItemsDataGridView.CellBorderStyle =
             DataGridViewCellBorderStyle.SingleHorizontal;
         historicalItemsDataGridView.GridColor =
@@ -1087,7 +1668,7 @@ partial class ExpenseDetailsForm
         CancelButton = closeButton;
 
         ClientSize =
-            new Size(1050, 720);
+            new Size(1050, 820);
 
         Controls.Add(
             pageLayoutPanel);
@@ -1099,7 +1680,7 @@ partial class ExpenseDetailsForm
         MinimizeBox = false;
 
         MinimumSize =
-            new Size(900, 650);
+            new Size(900, 720);
 
         Name =
             "ExpenseDetailsForm";
@@ -1122,6 +1703,8 @@ partial class ExpenseDetailsForm
         itemCountPanel.PerformLayout();
         sourceStatusPanel.ResumeLayout(false);
         sourceStatusPanel.PerformLayout();
+        paidFromPanel.ResumeLayout(false);
+        paidFromPanel.PerformLayout();
         notesSectionPanel.ResumeLayout(false);
         notesSectionPanel.PerformLayout();
         itemsSectionPanel.ResumeLayout(false);
@@ -1173,6 +1756,26 @@ partial class ExpenseDetailsForm
     private DataGridViewTextBoxColumn unitPriceColumn;
     private DataGridViewTextBoxColumn lineTotalColumn;
     private DataGridViewTextBoxColumn sourceStatusColumn;
+
+    private Panel paidFromPanel;
+    private Label paidFromTitleLabel;
+
+    private Label paidFromAccountNameCaptionLabel;
+    private Label paidFromAccountNameValueLabel;
+
+    private Label paidFromStatusCaptionLabel;
+    private Label paidFromStatusValueLabel;
+
+    private Panel paidFromDividerPanel;
+
+    private Label expenseAmountCaptionLabel;
+    private Label expenseAmountValueLabel;
+
+    private Label previousBalanceCaptionLabel;
+    private Label previousBalanceValueLabel;
+
+    private Label availableBalanceCaptionLabel;
+    private Label availableBalanceValueLabel;
 
     private Panel footerPanel;
     private Label snapshotNoticeLabel;

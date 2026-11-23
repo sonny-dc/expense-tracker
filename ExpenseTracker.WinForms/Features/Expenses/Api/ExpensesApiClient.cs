@@ -38,6 +38,7 @@ public sealed class ExpensesApiClient
         IReadOnlyList<ExpenseResult>? expenses =
             await response.Content.ReadFromJsonAsync<
                 IReadOnlyList<ExpenseResult>>(
+                    ApiHttpClient.JsonOptions,
                     cancellationToken);
 
         return expenses ?? [];
@@ -67,6 +68,7 @@ public sealed class ExpensesApiClient
         ExpenseResult? expense =
             await response.Content.ReadFromJsonAsync<
                 ExpenseResult>(
+                    ApiHttpClient.JsonOptions,
                     cancellationToken);
 
         return expense
@@ -91,6 +93,7 @@ public sealed class ExpensesApiClient
         ExpenseEntrySummary? summary =
             await response.Content.ReadFromJsonAsync<
                 ExpenseEntrySummary>(
+                    ApiHttpClient.JsonOptions,
                     cancellationToken);
 
         return summary
@@ -111,6 +114,7 @@ public sealed class ExpensesApiClient
             await httpClient.PostAsJsonAsync(
                 ExpensesRoute,
                 request,
+                ApiHttpClient.JsonOptions,
                 cancellationToken);
 
         await response.EnsureApiSuccessAsync(
@@ -118,6 +122,7 @@ public sealed class ExpensesApiClient
 
         ExpenseResult? createdExpense =
             await response.Content.ReadFromJsonAsync<ExpenseResult>(
+                ApiHttpClient.JsonOptions,
                 cancellationToken);
 
         return createdExpense

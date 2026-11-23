@@ -1,4 +1,6 @@
 ﻿using ExpenseTracker.WinForms.Features.Expenses.Models;
+using ExpenseTracker.WinForms.Features.Budget.Models;
+using ExpenseTracker.WinForms.Features.Budget.Accounts.Models;
 
 using ExpenseTracker.WinForms.Infrastructure.Presentation;
 
@@ -59,6 +61,8 @@ public partial class ExpenseDetailsForm : Form
             GetItemCountText(
                 _expense.ExpenseItems.Count);
 
+        DisplayPaidFrom();
+
         int deletedSourceCount =
             _expense.ExpenseItems.Count(
                 item => item.ItemId is null);
@@ -101,6 +105,108 @@ public partial class ExpenseDetailsForm : Form
     {
         historicalItemsDataGridView.ClearSelection();
         historicalItemsDataGridView.CurrentCell = null;
+    }
+
+    private void DisplayPaidFrom()
+    {
+        BudgetExpenseResult? budgetResult =
+            _expense.BudgetExpenseResult;
+
+        pageLayoutPanel.SuspendLayout();
+
+        try
+        {
+            if (!_showRecordedSuccess ||
+                budgetResult is null)
+            {
+                pageLayoutPanel.RowStyles[2].Height =
+                    0F;
+
+                paidFromPanel.Visible =
+                    false;
+
+                return;
+            }
+
+            paidFromAccountNameValueLabel.Text =
+                budgetResult.BudgetAccount.Name;
+
+            paidFromStatusValueLabel.Text =
+                budgetResult.BudgetAccount.Status.ToString();
+
+            paidFromStatusValueLabel.ForeColor =
+                GetBudgetStatusColor(
+                    budgetResult.BudgetAccount.Status);
+
+            expenseAmountValueLabel.Text =
+                _displayFormatter.FormatCurrency(
+                    Math.Abs(
+                        budgetResult.BudgetAccountLog.Amount));
+
+            previousBalanceValueLabel.Text =
+                _displayFormatter.FormatCurrency(
+                    budgetResult.BudgetAccountLog.BalanceBefore);
+
+            availableBalanceValueLabel.Text =
+                _displayFormatter.FormatCurrency(
+                    budgetResult.BudgetAccountLog.BalanceAfter);
+
+            previousBalanceValueLabel.ForeColor =
+                GetBalanceColor(
+                    budgetResult.BudgetAccountLog.BalanceBefore);
+
+            availableBalanceValueLabel.ForeColor =
+                GetBalanceColor(
+                    budgetResult.BudgetAccountLog.BalanceAfter);
+
+            pageLayoutPanel.RowStyles[2].Height =
+                142F;
+
+            paidFromPanel.Visible =
+                true;
+
+            paidFromPanel.BringToFront();
+        }
+        finally
+        {
+            pageLayoutPanel.ResumeLayout(
+                performLayout: true);
+        }
+    }
+
+    private static Color GetBudgetStatusColor(
+        BudgetAccountStatus status)
+    {
+        return status switch
+        {
+            BudgetAccountStatus.Open =>
+                Color.Green,
+
+            BudgetAccountStatus.Archived =>
+                Color.DarkOrange,
+
+            BudgetAccountStatus.Settled =>
+                Color.DimGray,
+
+            _ =>
+                Color.FromArgb(32, 40, 48)
+        };
+    }
+
+    private static Color GetBalanceColor(
+        decimal balance)
+    {
+        return balance switch
+        {
+            > 0m =>
+                Color.Green,
+
+            < 0m =>
+                Color.Firebrick,
+
+            _ =>
+                Color.FromArgb(32, 40, 48)
+        };
     }
 
     private void ConfigurePresentationMode()

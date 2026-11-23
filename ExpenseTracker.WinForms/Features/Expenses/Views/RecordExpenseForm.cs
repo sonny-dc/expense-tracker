@@ -5,11 +5,15 @@ using ExpenseTracker.WinForms.Infrastructure.Presentation;
 using ItemModel =
     ExpenseTracker.WinForms.Features.Items.Models.Item;
 
+using ExpenseTracker.WinForms.Features.Budget.Accounts.Models;
+
 namespace ExpenseTracker.WinForms.Features.Expenses.Views;
 
 public partial class RecordExpenseForm : Form
 {
     private readonly IReadOnlyList<ItemModel> _availableItems;
+
+    private readonly IReadOnlyList<BudgetAccount> _availableBudgetAccounts;
 
     private readonly Dictionary<
         int,
@@ -19,10 +23,14 @@ public partial class RecordExpenseForm : Form
 
     public RecordExpenseForm(
         IReadOnlyList<ItemModel> availableItems,
+        IReadOnlyList<BudgetAccount> availableBudgetAccounts,
         DisplayFormatter displayFormatter)
     {
         ArgumentNullException.ThrowIfNull(
             availableItems);
+
+        ArgumentNullException.ThrowIfNull(
+            availableBudgetAccounts);
 
         ArgumentNullException.ThrowIfNull(
             displayFormatter);
@@ -37,6 +45,15 @@ public partial class RecordExpenseForm : Form
         InitializeComponent();
 
         _availableItems = availableItems;
+
+        _availableBudgetAccounts =
+            availableBudgetAccounts
+                .Where(account =>
+                    account.Status == BudgetAccountStatus.Open)
+                .OrderBy(account => account.Name)
+                .ThenBy(account => account.BudgetAccountId)
+                .ToList();
+
         _displayFormatter = displayFormatter;
 
         selectedItemsFlowLayoutPanel.ClientSizeChanged +=
@@ -44,6 +61,8 @@ public partial class RecordExpenseForm : Form
 
         availableItemsFlowLayoutPanel.ClientSizeChanged +=
             availableItemsFlowLayoutPanel_ClientSizeChanged;
+
+        ConfigureBudgetAccounts();
 
         DisplaySelectedItems();
         DisplayAvailableItems();
@@ -140,13 +159,23 @@ public partial class RecordExpenseForm : Form
         string notes =
             notesTextBox.Text.Trim();
 
+        BudgetAccount? selectedBudgetAccount = GetSelectedBudgetAccount();
+
         request = new CreateExpenseRequest
         {
-            Title = titleTextBox.Text.Trim(),
-            Notes = string.IsNullOrWhiteSpace(notes)
-                ? null
-                : notes,
-            Items = expenseItems
+            Title =
+                titleTextBox.Text.Trim(),
+
+            Notes =
+                string.IsNullOrWhiteSpace(notes)
+                    ? null
+                    : notes,
+
+            BudgetAccountId =
+                selectedBudgetAccount?.BudgetAccountId,
+
+            Items =
+                expenseItems
         };
 
         return true;
@@ -543,32 +572,18 @@ public partial class RecordExpenseForm : Form
 
     private void UpdateEstimatedTotal()
     {
-        decimal estimatedTotal = 0m;
-
-        foreach (
-            SelectedExpenseItemControls selectedItem
-            in _selectedItems.Values)
-        {
-            decimal estimatedLineTotal =
-                Math.Round(
-                    selectedItem.Item.UnitPrice *
-                    selectedItem.QuantityInput.Value,
-                    decimals: 2,
-                    mode: MidpointRounding.AwayFromZero);
-
-            estimatedTotal += estimatedLineTotal;
-        }
-
-        estimatedTotal = Math.Round(
-            estimatedTotal,
-            decimals: 2,
-            mode: MidpointRounding.AwayFromZero);
+        decimal estimatedTotal =
+            CalculateEstimatedTotal();
 
         estimatedTotalLabel.Text =
-            $"Estimated total: {_displayFormatter.FormatCurrency(estimatedTotal)}";
+            $"Estimated total: " +
+            _displayFormatter.FormatCurrency(
+                estimatedTotal);
 
         saveButton.Enabled =
             _selectedItems.Count > 0;
+
+        UpdateBudgetBalancePreview();
     }
 
     private void selectedItemsFlowLayoutPanel_ClientSizeChanged(
@@ -612,6 +627,143 @@ public partial class RecordExpenseForm : Form
         return Math.Max(width, 320);
     }
 
+    private void ConfigureBudgetAccounts()
+    {
+        var options =
+            new List<BudgetAccountOption>
+            {
+            new(
+                budgetAccount: null,
+                _displayFormatter)
+            };
+
+        options.AddRange(
+            _availableBudgetAccounts.Select(
+                account =>
+                    new BudgetAccountOption(
+                        account,
+                        _displayFormatter)));
+
+        payFromComboBox.DisplayMember =
+            nameof(BudgetAccountOption.DisplayText);
+
+        payFromComboBox.DataSource =
+            options;
+
+        payFromComboBox.SelectedIndex =
+            0;
+
+        payFromComboBox.SelectedIndexChanged +=
+            payFromComboBox_SelectedIndexChanged;
+
+        UpdateBudgetBalancePreview();
+    }
+
+    private void payFromComboBox_SelectedIndexChanged(
+        object? sender,
+        EventArgs e)
+    {
+        UpdateBudgetBalancePreview();
+    }
+
+    private BudgetAccount? GetSelectedBudgetAccount()
+    {
+        return payFromComboBox.SelectedItem
+            is BudgetAccountOption option
+                ? option.BudgetAccount
+                : null;
+    }
+
+    private decimal CalculateEstimatedTotal()
+    {
+        decimal estimatedTotal =
+            0m;
+
+        foreach (
+            SelectedExpenseItemControls selectedItem
+            in _selectedItems.Values)
+        {
+            decimal estimatedLineTotal =
+                Math.Round(
+                    selectedItem.Item.UnitPrice *
+                    selectedItem.QuantityInput.Value,
+                    decimals: 2,
+                    mode:
+                        MidpointRounding.AwayFromZero);
+
+            estimatedTotal +=
+                estimatedLineTotal;
+        }
+
+        return Math.Round(
+            estimatedTotal,
+            decimals: 2,
+            mode:
+                MidpointRounding.AwayFromZero);
+    }
+
+    private void UpdateBudgetBalancePreview()
+    {
+        BudgetAccount? selectedAccount =
+            GetSelectedBudgetAccount();
+
+        bool showPreview =
+            selectedAccount is not null;
+
+        balancePreviewPanel.Visible = showPreview;
+
+        pageLayoutPanel.RowStyles[7].Height =
+            showPreview ? 112F : 0F;
+
+        if (!showPreview)
+        {
+            return;
+        }
+
+        decimal estimatedTotal =
+            CalculateEstimatedTotal();
+
+        decimal balanceAfter =
+            selectedAccount!.Balance -
+            estimatedTotal;
+
+        availableBalanceValueLabel.Text =
+            _displayFormatter.FormatCurrency(
+                selectedAccount.Balance);
+
+        expenseTotalValueLabel.Text =
+            _displayFormatter.FormatCurrency(
+                estimatedTotal);
+
+        balanceAfterValueLabel.Text =
+            _displayFormatter.FormatCurrency(
+                balanceAfter);
+
+        availableBalanceValueLabel.ForeColor =
+            GetBalanceColor(
+                selectedAccount.Balance);
+
+        balanceAfterValueLabel.ForeColor =
+            GetBalanceColor(
+                balanceAfter);
+    }
+
+    private static Color GetBalanceColor(
+        decimal balance)
+    {
+        return balance switch
+        {
+            > 0m =>
+                Color.Green,
+
+            < 0m =>
+                Color.Firebrick,
+
+            _ =>
+                Color.FromArgb(32, 40, 48)
+        };
+    }
+
     private sealed class SelectedExpenseItemControls
     {
         public SelectedExpenseItemControls(
@@ -633,5 +785,28 @@ public partial class RecordExpenseForm : Form
         public NumericUpDown QuantityInput { get; }
 
         public Label LineTotalLabel { get; }
+    }
+
+    private sealed class BudgetAccountOption
+    {
+        public BudgetAccountOption(
+            BudgetAccount? budgetAccount,
+            DisplayFormatter displayFormatter)
+        {
+            BudgetAccount =
+                budgetAccount;
+
+            DisplayText =
+                budgetAccount is null
+                    ? "Do not use a budget account"
+                    : $"{budgetAccount.Name} " +
+                      $"({displayFormatter.FormatCurrency(budgetAccount.Balance)})";
+        }
+
+        public BudgetAccount? BudgetAccount { get; }
+
+        public string DisplayText { get; }
+
+        public override string ToString() { return DisplayText; }
     }
 }
